@@ -4,7 +4,7 @@
 
 ![Device](https://img.shields.io/badge/Device-Lava%20Play%20Ultra%205G-red?style=for-the-badge&logo=android)
 ![Recovery](https://img.shields.io/badge/Recovery-TWRP-blue?style=for-the-badge)
-![Android](https://img.shields.io/badge/Android-15-green?style=for-the-badge&logo=android)
+![Android](https://img.shields.io/badge/Android-16-green?style=for-the-badge&logo=android)
 ![Chipset](https://img.shields.io/badge/Chipset-MT6878-orange?style=for-the-badge)
 
 </div>
@@ -20,13 +20,14 @@
 | Chipset | MediaTek MT6878 |
 | Architecture | ARM64 |
 | Resolution | 1080 × 2400 |
-| Android | 15 |
+| Android | 16 |
 
 ---
 
 ## 📥 Downloads
 
-Get the latest active build from 'fahimfrk'  [Releases](https://github.com/fahimfrk/Dimensity7300-Device-Tree-Lava-Play-Ultra/releases) page.
+Get the latest active build from [OFox-Action_builder_release-page](https://github.com/kotler-m1/OFox-Recovery-Builder/releases)
+or from 'fahimfrk'  [Releases](https://github.com/fahimfrk/Dimensity7300-Device-Tree-Lava-Play-Ultra/releases) page.
 
 ---
 
