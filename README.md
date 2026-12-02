@@ -628,25 +628,6 @@ vendor.trustkernel.                 u:object_r:vendor_mtk_trustkernel_tee_prop:s
 
 Stock policy permits the TEE and vendor-init domains to set the TrustKernel property type and contains a `neverallow` restriction affecting other domains. Do not add broad recovery property-set permissions to bypass this restriction. Establish the recovery property-service domain and required property access first.
 
-### Duplicate-type question
-
-Stock vendor CIL already declares `tkcore_protect_data_file`, while the local device `tee_storage.te` also declares it. This is a **potential duplicate**, not yet a proven build failure. The correct action depends on the exact policy source inputs and merge/compilation behavior of the selected OrangeFox recovery build. Do not remove or rename the type until that is established.
-
-### Recovery policy questions still open
-
-1. Which policy directories does the selected OrangeFox 14.1 recovery build compile?
-2. Does it include `BOARD_VENDOR_SEPOLICY_DIRS` in the recovery policy target?
-3. Is stock vendor CIL imported into recovery, or is only selected source policy compiled?
-4. How are `file_contexts`, `property_contexts`, `service_contexts` and hardware-service contexts combined?
-5. Are the stock TrustKernel types already declared in the recovery policy namespace?
-6. Which source domain does recovery init use for the service definitions?
-7. Can recovery init transition `teed`, KeyMint and Gatekeeper into the required domains?
-8. Which permissions are needed for `/dev/tkcore_*`, RPMB and TrustKernel storage?
-9. Can the recovery property service authorize the required TrustKernel property operations without violating `neverallow` rules?
-10. Does the final compiled recovery policy satisfy all neverallow constraints?
-
-No final TrustKernel SELinux design has been approved yet. Do not add broad `allow recovery *` rules, disable SELinux as a shortcut, or copy Titan-2's `permissive init;` rule without device-specific evidence.
-
 ---
 
 ## Prebuilt files and redistribution notes
