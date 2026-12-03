@@ -190,4 +190,3 @@ usb_logger.ko
 dbg_error_flag.ko
 bus-parity.ko
 last_bus.ko
-focaltech_tp.ko

@@ -82,6 +82,7 @@ service teed /vendor/bin/teed \
     --datapath /mnt/twrp_t6/fs \
     --sptapath /mnt/twrp_t6/app \
     --systapath /vendor/app/t6 \
+    --rpmbdev /dev/mmcblk0rpmb \
     --rpmbdev /dev/rpmb0 \
     --prot /mnt/vendor/persist/t6 \
     --prot /mnt/vendor/protect_f/tee \
@@ -92,6 +93,7 @@ service teed /vendor/bin/teed \
     user system
     group system
     capabilities SYS_RAWIO
+    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64
     disabled
 
 # ==========================================================
@@ -102,6 +104,7 @@ service vendor.keymint-3-0-trustkernel /vendor/bin/hw/android.hardware.security.
     class early_hal
     user system
     group system
+    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64
     disabled
 
 # ==========================================================
@@ -112,17 +115,14 @@ service vendor.gatekeeper /vendor/bin/hw/android.hardware.gatekeeper-service.tru
     class hal
     user system
     group system
+    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64
     disabled
 
 # ==========================================================
 # SERVICE STARTUP SEQUENCE
 # ==========================================================
 
-# init.svc.teed=running confirms the daemon process started. It does not by
-# itself prove that all TEE operations are ready; verify teed and KeyMint logs.
+# The service state confirms teed started; do not fake the TEE ready property.
 on property:init.svc.teed=running
-    setprop vendor.trustkernel.ready true
-
-on property:vendor.trustkernel.ready=true
     start vendor.keymint-3-0-trustkernel
     start vendor.gatekeeper

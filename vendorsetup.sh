@@ -52,7 +52,7 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
 
     # Device Specifics
     export TARGET_DEVICE_ALT="lxx521"
-    export FOX_AB_DEVICE=1
+    export FOX_VIRTUAL_AB_DEVICE=1
 
     # Vendor boot as recovery - Android boot header v4
     # Experimental OrangeFox feature
@@ -103,7 +103,7 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
     # export OF_PATCH_AVB20=1
 
     # Existing Keymaster fallback retained from the old configuration.
-#    export OF_DEFAULT_KEYMASTER_VERSION=4.1
+    export OF_DEFAULT_KEYMASTER_VERSION=4.1
 
     # Obsolescent workaround
     # export FOX_BUGGED_AOSP_ARB_WORKAROUND="1546300800"
