@@ -143,7 +143,7 @@ BOARD_SUPER_PARTITION_GROUPS := main
 # Reserve 4 MiB in super for logical-partition metadata and alignment overhead.
 BOARD_MAIN_SIZE = 9661579264
 BOARD_MAIN_PARTITION_LIST = \
-    odm_dlkm product system system_dlkm system_ext vendor vendor_dlkm
+    odm_dlkm product system system_ext vendor vendor_dlkm
 
 
 
