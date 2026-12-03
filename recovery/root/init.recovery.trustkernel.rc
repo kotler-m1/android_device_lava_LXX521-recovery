@@ -42,6 +42,7 @@ on post-fs
 
     # Wait for TrustKernel and RPMB device nodes.
     wait /dev/tkcore_admin 10
+    wait /dev/mmcblk0rpmb 10
     wait /dev/rpmb0 10
 
     # Prepare persistent TEE paths AFTER parent partitions are mounted.
@@ -73,9 +74,8 @@ on post-fs
 # TRUSTKERNEL TEE DAEMON
 # ==========================================================
 
-# Stock firmware also lists /dev/mmcblk0rpmb, but this recovery does not expose
-# that node. Keep the original argument as a comment and use the verified node.
-# --rpmbdev /dev/mmcblk0rpmb \
+# Match the Android 16 stock teed arguments. Stock vendor ueventd defines
+# both RPMB paths with root:system permissions.
 
 service teed /vendor/bin/teed \
     --tzdev /dev/tkcore_admin \
