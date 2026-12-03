@@ -12,13 +12,13 @@ ALLOW_MISSING_DEPENDENCIES := true
 
 # A/B
 AB_OTA_UPDATER := true
+# Include the slot-selected partitions from the Android 16 stock fstab.
+# vendor_boot, init_boot and plain vbmeta are single-copy; odm is absent.
 AB_OTA_PARTITIONS += \
     system_dlkm \
     vendor \
-    odm \
     system \
     boot \
-    vendor_boot \
     vbmeta_system \
     odm_dlkm \
     product \
@@ -140,8 +140,9 @@ BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := erofs
 TARGET_COPY_OUT_VENDOR := vendor
 BOARD_SUPER_PARTITION_SIZE := 4844463520
 BOARD_SUPER_PARTITION_GROUPS := lava_dynamic_partitions
-BOARD_LAVA_DYNAMIC_PARTITIONS_PARTITION_LIST := system system_ext vendor product odm vendor_dlkm odm_dlkm
-BOARD_LAVA_DYNAMIC_PARTITIONS_SIZE := 4844463520
+BOARD_LAVA_DYNAMIC_PARTITIONS_PARTITION_LIST := system system_ext vendor product vendor_dlkm odm_dlkm system_dlkm
+# Reserve 4 MiB in super for logical-partition metadata and alignment overhead.
+BOARD_LAVA_DYNAMIC_PARTITIONS_SIZE := 4840269216
 
 
 # PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
