@@ -1,7 +1,7 @@
 DEVICE_PATH := device/lava/lxx521
 
-# API
-PRODUCT_SHIPPING_API_LEVEL := 32
+# Android 15 system is API 35; stock vendor reports VNDK 34.
+PRODUCT_SHIPPING_API_LEVEL := 35
 PRODUCT_TARGET_VNDK_VERSION := 34
 
 # A/B
@@ -55,8 +55,9 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES_DEBUG += \
     bootctrl
 
-# Dynamic partitions and compressed Virtual A/B, matching Android 16 stock.
+# Dynamic partitions and compressed Virtual A/B, matching Android 15 stock.
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
+PRODUCT_BUILD_VENDOR_BOOT_IMAGE := true
 PRODUCT_VIRTUAL_AB_OTA := true
 PRODUCT_VIRTUAL_AB_COMPRESSION := true
 PRODUCT_VIRTUAL_AB_COMPRESSION_METHOD := lz4

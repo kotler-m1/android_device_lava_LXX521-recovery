@@ -23,9 +23,9 @@ on init
 # ==========================================================
 
 on post-fs
-    # Wait for the active logical vendor partition and mount stock vendor.
-    wait /dev/block/by-name/vendor 10
-    mount erofs /dev/block/by-name/vendor /vendor ro
+    # First-stage init mounts the active logical vendor from the stock
+    # vendor_boot fstab. Do not wait for /dev/block/by-name/vendor: vendor is
+    # a slot-selected logical partition and that physical by-name node is absent.
 
     # Mount the original persistent TrustKernel storage.
     wait /dev/block/by-name/persist 10
@@ -74,8 +74,8 @@ on post-fs
 # TRUSTKERNEL TEE DAEMON
 # ==========================================================
 
-# Match the Android 16 stock teed arguments. Stock vendor ueventd defines
-# both RPMB paths with root:system permissions.
+# Keep the device-specific TrustKernel arguments and RPMB permissions used by
+# the stock LXX521 vendor image.
 
 service teed /vendor/bin/teed \
     --tzdev /dev/tkcore_admin \

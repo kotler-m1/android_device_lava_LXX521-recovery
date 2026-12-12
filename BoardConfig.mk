@@ -10,21 +10,24 @@ KERNEL_PATH := device/lava/lxx521/prebuilt
 # For building with minimal manifest
 ALLOW_MISSING_DEPENDENCIES := true
 
-# A/B
+# Android 15 LXX521 uses A/B slots for boot, init_boot, dtbo,
+# vendor_boot, and all vbmeta partitions.
 AB_OTA_UPDATER := true
-# Include the slot-selected partitions from the Android 16 stock fstab.
-# vendor_boot, init_boot and plain vbmeta are single-copy; odm is absent.
 AB_OTA_PARTITIONS += \
-    system_dlkm \
-    vendor \
-    system \
     boot \
-    vbmeta_system \
-    odm_dlkm \
+    dtbo \
+    init_boot \
     product \
-    vbmeta_vendor \
+    system \
+    system_ext \
+    vendor \
+    vendor_boot \
     vendor_dlkm \
-    system_ext
+    system_dlkm \
+    odm_dlkm \
+    vbmeta \
+    vbmeta_system \
+    vbmeta_vendor
 
 # Architecture
 TARGET_ARCH := arm64
@@ -68,7 +71,7 @@ BOARD_PAGE_SIZE := 4096
 BOARD_KERNEL_OFFSET := 0x00008000
 BOARD_RAMDISK_OFFSET := 0x26F08000
 BOARD_TAGS_OFFSET := 0x07C88000
-BOARD_DTB_SIZE := 327372
+BOARD_DTB_SIZE := 310889
 BOARD_DTB_OFFSET := 0x07C88000
 BOARD_VENDOR_CMDLINE := bootopt=64S3,32N2,64N2
 
@@ -86,7 +89,7 @@ BOARD_PREBUILT_DTBOIMAGE := $(DEVICE_PATH)/prebuilt/dtbo.img
 BOARD_PREBUILT_DTBIMAGE_DIR := $(DEVICE_PATH)/prebuilt/dtb
 
 # ==========================================================
-# Stock vendor PLATFORM ramdisk
+# Android 15 stock vendor PLATFORM ramdisk from vendor_boot.img
 #
 # Keep this active. AOSP uses this file as the default unnamed
 # PLATFORM ramdisk (--vendor_ramdisk), not as a named fragment.
@@ -128,11 +131,8 @@ BOARD_BOOTIMAGE_PARTITION_SIZE := 67108864
 BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 67108864
 BOARD_HAS_LARGE_FILESYSTEM := true
 
-# Preserve the existing system filesystem selection.
-# BOARD_SYSTEMIMAGE_PARTITION_TYPE is retained for this tree's existing config.
-# The standard AOSP variable below is what device.mk uses for OTA postinstall.
-# Verify stock system_a before changing ext4 to erofs (or vice versa).
-BOARD_SYSTEMIMAGE_PARTITION_TYPE := ext4
+# Android 15 stock system and vendor logical partitions use EROFS.
+BOARD_SYSTEMIMAGE_PARTITION_TYPE := erofs
 BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := $(BOARD_SYSTEMIMAGE_PARTITION_TYPE)
 
 BOARD_USERDATAIMAGE_FILE_SYSTEM_TYPE := f2fs
@@ -174,10 +174,10 @@ TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery/root/recovery.fstab
 BOARD_AVB_ENABLE := true
 BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 3
 
-# Stock security patch levels
-PLATFORM_SECURITY_PATCH := 2026-10-05
-VENDOR_SECURITY_PATCH := 2026-05-05
-PLATFORM_VERSION := 16.1.0
+# Android 15 system and Android 14 vendor base (SDK 35 / VNDK 34)
+PLATFORM_SECURITY_PATCH := 2026-08-05
+VENDOR_SECURITY_PATCH := 2025-04-05
+PLATFORM_VERSION := 15.0.0
 
 # Encryption / FBE
 TW_INCLUDE_CRYPTO := true
@@ -197,8 +197,9 @@ TW_USE_LEGACY_BATTERY_SERVICES := true
 TW_INPUT_BLACKLIST := "hbtp_vm"
 TW_USE_TOOLBOX := true
 TW_INCLUDE_REPACKTOOLS := true
-TW_DEFAULT_BRIGHTNESS := 1300
-TW_MAX_BRIGHTNESS := 1800
+TW_BRIGHTNESS_PATH := "/sys/class/leds/lcd-backlight/brightness"
+TW_DEFAULT_BRIGHTNESS := 1023
+TW_MAX_BRIGHTNESS := 2047
 TW_NO_SCREEN_BLANK := true
 TW_CUSTOM_BATTERY_PATH := "/sys/class/power_supply/battery"
 TW_Y_OFFSET := 95
