@@ -1,7 +1,7 @@
 DEVICE_PATH := device/lava/lxx521
 
 # Android 15 system is API 35; stock vendor reports VNDK 34.
-PRODUCT_SHIPPING_API_LEVEL := 35
+PRODUCT_SHIPPING_API_LEVEL := 32
 PRODUCT_TARGET_VNDK_VERSION := 34
 
 # A/B
