@@ -121,6 +121,8 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
     # Legacy incremental OTA workaround; enable only if required
     # export OF_FIX_OTA_UPDATE_MANUAL_FLASH_ERROR=1
 
+    export OF_SKIP_FBE_DECRYPTION=1
+
     # R12.1 Settings
     export FOX_MAINTAINER_PATCH_VERSION="1"
     export OF_MAINTAINER="lxx521-Development"
