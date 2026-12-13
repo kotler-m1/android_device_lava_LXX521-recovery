@@ -143,7 +143,7 @@ BOARD_SUPER_PARTITION_GROUPS := main
 # Reserve 4 MiB in super for logical-partition metadata and alignment overhead.
 BOARD_MAIN_SIZE = 9661579264
 BOARD_MAIN_PARTITION_LIST = \
-    odm_dlkm product system system_ext vendor vendor_dlkm
+    odm_dlkm product system system_dlkm system_ext vendor vendor_dlkm
 
 
 
@@ -180,9 +180,9 @@ VENDOR_SECURITY_PATCH := 2025-04-05
 PLATFORM_VERSION := 15.0.0
 
 # Encryption / FBE
-TW_INCLUDE_CRYPTO := true
-TW_INCLUDE_CRYPTO_FBE := true
-TW_INCLUDE_FBE_METADATA_DECRYPT := true
+TW_INCLUDE_CRYPTO := false
+TW_INCLUDE_CRYPTO_FBE := false
+TW_INCLUDE_FBE_METADATA_DECRYPT := false
 TW_USE_FSCRYPT_POLICY := 2
 
 BOARD_USES_METADATA_PARTITION := true
