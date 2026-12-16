@@ -1,0 +1,17 @@
+# LXX521 TrustKernel recovery files and device nodes.
+/vendor/bin/teed                                      u:object_r:recovery_exec:s0
+/vendor/bin/hw/android\.hardware\.boot-service\.mtk u:object_r:recovery_exec:s0
+/vendor/bin/hw/android\.hardware\.security\.keymint@3\.0-service\.trustkernel u:object_r:recovery_exec:s0
+/vendor/bin/hw/android\.hardware\.gatekeeper-service\.trustkernel u:object_r:recovery_exec:s0
+/vendor/app/t6(/.*)?                                 u:object_r:tkcore_systa_file:s0
+/data/vendor/t6/tkcore\.log                          u:object_r:tkcore_log_file:s0
+/data/vendor/t6/app(/.*)?                            u:object_r:tkcore_spta_file:s0
+/data/vendor/t6(/.*)?                                u:object_r:tkcore_data_file:s0
+/mnt/vendor/persist/t6(/.*)?                         u:object_r:tkcore_protect_data_file:s0
+/mnt/vendor/protect_f/tee(/.*)?                       u:object_r:tkcore_protect_data_file:s0
+/dev/tkcore_admin                                    u:object_r:tkcore_admin_device:s0
+/dev/tkcore_client                                   u:object_r:tkcore_client_device:s0
+/dev/tkcore_fp                                       u:object_r:tkcore_client_device:s0
+/dev/rpmb0                                           u:object_r:teei_rpmb_device:s0
+/dev/mmcblk0rpmb                                     u:object_r:teei_rpmb_device:s0
+/dev/trusty-ipc-dev0                                 u:object_r:tee_device:s0

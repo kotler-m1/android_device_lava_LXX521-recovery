@@ -1,0 +1,107 @@
+# ==========================================================
+# LAVA LXX521 - TrustKernel Recovery Integration
+# MT6878 / KeyMint 3.0 AIDL / Gatekeeper AIDL
+# ==========================================================
+
+on init
+    # Mount points must exist before post-fs mount actions.
+    mkdir /vendor 0755 root root
+
+    mkdir /mnt/vendor 0755 root root
+    mkdir /mnt/vendor/persist 0770 system system
+    mkdir /mnt/vendor/protect_f 0770 system system
+
+    # Temporary TrustKernel runtime paths avoid a circular dependency on
+    # encrypted /data being mounted before the TEE can start.
+    mkdir /mnt/twrp_t6 0770 system system
+    mkdir /mnt/twrp_t6/fs 0770 system system
+    mkdir /mnt/twrp_t6/app 0770 system system
+    mkdir /mnt/twrp_t6/log 0770 system system
+
+# ==========================================================
+# TRUSTKERNEL TEE DAEMON
+# ==========================================================
+
+# Keep the device-specific TrustKernel arguments and RPMB permissions used by
+# the stock LXX521 vendor image.
+
+service teed /vendor/bin/teed \
+    --tzdev /dev/tkcore_admin \
+    --datapath /mnt/twrp_t6/fs \
+    --sptapath /mnt/twrp_t6/app \
+    --systapath /vendor/app/t6 \
+    --rpmbdev /dev/mmcblk0rpmb \
+    --rpmbdev /dev/rpmb0 \
+    --prot /mnt/vendor/persist/t6 \
+    --prot /mnt/vendor/protect_f/tee \
+    --prebuilt /vendor/app/t6/data \
+    --logpath /mnt/twrp_t6/log/tkcore.log \
+    --proprefix vendor.trustkernel
+    class core
+    user system
+    group system
+    capabilities SYS_RAWIO
+    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64
+    disabled
+
+# ==========================================================
+# START KEYMINT AFTER TEE PROCESS STARTS
+# ==========================================================
+
+service vendor.keymint-3-0-trustkernel /vendor/bin/hw/android.hardware.security.keymint@3.0-service.trustkernel
+    class early_hal
+    user system
+    group system
+    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64
+    disabled
+
+# ==========================================================
+# GATEKEEPER
+# ==========================================================
+
+service vendor.gatekeeper /vendor/bin/hw/android.hardware.gatekeeper-service.trustkernel
+    class hal
+    user system
+    group system
+    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64
+    disabled
+
+# ==========================================================
+# SERVICE STARTUP SEQUENCE
+# ==========================================================
+
+# The service state confirms teed started; do not fake the TEE ready property.
+
+
+# ==========================================================
+# TRUSTKERNEL STARTUP - RECOVERY
+# ==========================================================
+
+on post-fs
+    # Wait for the mounted vendor binary and required device nodes.
+    wait /vendor/bin/teed 10
+    wait /dev/tkcore_admin 10
+    wait /dev/rpmb0 10
+
+    # Prepare TrustKernel persistent storage paths.
+    mkdir /mnt/vendor/persist/t6 0770 system system
+    chown system system /mnt/vendor/persist/t6
+
+    mkdir /mnt/vendor/protect_f/tee 0770 system system
+    chown system system /mnt/vendor/protect_f/tee
+
+    # Match stock TrustKernel device-node ownership and permissions.
+    chown system system /dev/tkcore_admin
+    chmod 0600 /dev/tkcore_admin
+
+    # Stock ueventd rule: /dev/rpmb0 0660 root system.
+    chown root system /dev/rpmb0
+    chmod 0660 /dev/rpmb0
+
+    # Start TrustKernel after vendor and device nodes are available.
+    start teed
+
+# Start the AIDL security HALs after TEE and Binder are running.
+on property:init.svc.teed=running && property:init.svc.servicemanager=running
+    start vendor.keymint-3-0-trustkernel
+    start vendor.gatekeeper
