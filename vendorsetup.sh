@@ -43,7 +43,6 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
     # Apparently Recommended exports?
     export FOX_USE_DATA_RECOVERY_FOR_SETTINGS=1
     # export OF_NO_TREBLE_COMPATIBILITY_CHECK=1
-    export OF_NO_MIUI_PATCH_WARNING=1
     # export OF_VANILLA_BUILD=0
 
     # Current OrangeFox vanilla build setting
@@ -53,10 +52,6 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
     # Device Specifics
     export TARGET_DEVICE_ALT="lxx521"
     export FOX_VIRTUAL_AB_DEVICE=1
-
-    # Vendor boot as recovery - Android boot header v4
-    # Experimental OrangeFox feature
-    export FOX_VENDOR_BOOT_RECOVERY=1
 
     # Lights
     export OF_FLASHLIGHT_ENABLE=0
@@ -75,17 +70,16 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
     # Disabled optional binaries to reduce vendor_boot size
     export FOX_USE_BASH_SHELL=1
     export FOX_ASH_IS_BASH=1
-    export FOX_USE_TAR_BINARY=1
-    export FOX_USE_SED_BINARY=1
-    export FOX_USE_XZ_UTILS=1
-
     export FOX_REPLACE_TOOLBOX_GETPROP=1
-    export FOX_USE_NANO_EDITOR=1
-
     export OF_ENABLE_LPTOOLS=1
     export FOX_ENABLE_APP_MANAGER=0
-    export FOX_DELETE_AROMAFM=1
 
+    # Vendor boot as recovery - Android boot header v4
+    export FOX_VENDOR_BOOT_RECOVERY=1
+
+    # Android 15 stock vendor_boot reference image
+    export FOX_REFERENCE_VENDOR_BOOT_IMAGE="$(gettop)/prebuilt/vendor_boot.img"
+    
     # Encryption
     # Always enabled in current OrangeFox
     # export OF_DONT_PATCH_ENCRYPTED_DEVICE=1
