@@ -78,7 +78,7 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
     export FOX_VENDOR_BOOT_RECOVERY=1
 
     # Android 15 stock vendor_boot reference image
-    export FOX_REFERENCE_VENDOR_BOOT_IMAGE="$(DEVICE_PATH)/prebuilt/vendor_boot.img"
+    export FOX_REFERENCE_VENDOR_BOOT_IMAGE="$(gettop)/device/lava/lxx521/prebuilt/vendor_boot.img"
     
     # Encryption
     # Always enabled in current OrangeFox
