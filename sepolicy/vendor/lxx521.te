@@ -12,6 +12,17 @@ type tkcore_data_file, file_type, vendor_file_type;
 type tkcore_protect_data_file, file_type, vendor_file_type;
 type tkcore_log_file, file_type, vendor_file_type;
 
+# file_contexts labels teed and the boot/keymint/gatekeeper HAL binaries
+# under /vendor/bin(/hw) as recovery_exec, but this type was never
+# declared anywhere -- causing "type recovery_exec is not defined" when
+# the policy compiler tries to resolve that label. These binaries are
+# launched directly in the recovery domain (same model as the other
+# TrustKernel rules above), not as separate HAL-service domains, so no
+# domain transition is needed -- just the type itself and permission for
+# recovery to execute it.
+type recovery_exec, exec_type, vendor_file_type;
+allow recovery recovery_exec:file execute_no_trans;
+
 allow recovery tkcore_admin_device:chr_file rw_file_perms;
 allow recovery tkcore_client_device:chr_file rw_file_perms;
 allow recovery teei_rpmb_device:chr_file rw_file_perms;
