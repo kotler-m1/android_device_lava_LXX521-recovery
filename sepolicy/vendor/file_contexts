@@ -14,4 +14,4 @@
 /dev/tkcore_fp                                       u:object_r:tkcore_client_device:s0
 /dev/rpmb0                                           u:object_r:teei_rpmb_device:s0
 /dev/mmcblk0rpmb                                     u:object_r:teei_rpmb_device:s0
-/dev/trusty-ipc-dev0                                 u:object_r:tee_device:s0
+/dev/trusty-ipc-dev0                                 u:object_r:tkcore_client_device:s0

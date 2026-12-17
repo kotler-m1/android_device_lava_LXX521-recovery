@@ -7,16 +7,15 @@ type tkcore_client_device, dev_type;
 type teei_rpmb_device, dev_type;
 
 type tkcore_systa_file, file_type, vendor_file_type;
-type tkcore_spta_file, file_type, data_file_type;
-type tkcore_data_file, file_type, data_file_type;
-type tkcore_protect_data_file, file_type, data_file_type;
-type tkcore_log_file, file_type, data_file_type;
+type tkcore_spta_file, file_type, vendor_file_type;
+type tkcore_data_file, file_type, vendor_file_type;
+type tkcore_protect_data_file, file_type, vendor_file_type;
+type tkcore_log_file, file_type, vendor_file_type;
 
 allow recovery tkcore_admin_device:chr_file rw_file_perms;
 allow recovery tkcore_client_device:chr_file rw_file_perms;
 allow recovery teei_rpmb_device:chr_file rw_file_perms;
 allow recovery teei_rpmb_device:blk_file rw_file_perms;
-allow recovery tee_device:chr_file rw_file_perms;
 
 r_dir_file(recovery, tkcore_systa_file)
 allow recovery tkcore_systa_file:file map;
