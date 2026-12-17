@@ -93,6 +93,9 @@ BOARD_PREBUILT_DTBIMAGE_DIR := $(DEVICE_PATH)/prebuilt/dtb
 # BOARD_PREBUILT_VENDOR_RAMDISK := \
 #     $(DEVICE_PATH)/prebuilt/stock_ramdisk.cpio.lz4
 
+# Android 15 stock vendor_boot reference image
+export FOX_REFERENCE_VENDOR_BOOT_IMAGE="$(DEVICE_PATH)/device/lava/lxx521/prebuilt/vendor_boot.img"
+
 # Vendor_dlkm modules
 BOARD_VENDOR_KERNEL_MODULES_LOAD := \
     $(strip $(shell cat $(KERNEL_PATH)/modules/vendor_dlkm/modules.load))
