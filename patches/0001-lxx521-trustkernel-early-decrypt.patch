@@ -1,0 +1,128 @@
+diff --git a/Android.mk b/Android.mk
+index 0000000..0000000 100644
+--- a/Android.mk
++++ b/Android.mk
+@@ -348,6 +348,9 @@
+     endif
+     TW_INCLUDE_LIBRESETPROP := true
+ endif
++ifeq ($(TW_LXX521_TRUSTKERNEL), true)
++    LOCAL_CFLAGS += -DTW_LXX521_TRUSTKERNEL
++endif
+ ifeq ($(TW_INCLUDE_ZSTD), true)
+     LOCAL_CFLAGS += -DTW_INCLUDE_ZSTD
+     TWRP_REQUIRED_MODULES += \
+
+diff --git a/partitionmanager.cpp b/partitionmanager.cpp
+index 0000000..0000000 100644
+--- a/partitionmanager.cpp
++++ b/partitionmanager.cpp
+@@ -45,6 +45,10 @@
+ #include <android-base/logging.h>
+ #include <android-base/properties.h>
+ #include <android-base/strings.h>
++#ifdef TW_LXX521_TRUSTKERNEL
++#include <android/binder_ibinder.h>
++#include <android/binder_manager.h>
++#endif
+ #include <fstab/fstab.h>
+ #include <fs_avb/fs_avb.h>
+ #include <fs_mgr.h>
+@@ -120,6 +124,55 @@
+ 
+ extern bool datamedia;
+ std::vector<users_struct> Users_List;
++
++#ifdef TW_LXX521_TRUSTKERNEL
++static bool LXX521_Aidl_Service_Ready(const char* service_name) {
++	AIBinder* binder = AServiceManager_checkService(service_name);
++	if (binder == nullptr)
++		return false;
++	AIBinder_decStrong(binder);
++	return true;
++}
++
++static bool Wait_For_LXX521_TrustKernel(TWPartitionManager& pm) {
++	// Setup_Fstab_Partitions() may have unmounted /vendor before Decrypt_Data().
++	// The TEE executable, libraries and KeyMint HAL are provided by stock vendor.
++	const char* required_mounts[] = {
++		"/vendor",
++		"/mnt/vendor/persist",
++		"/mnt/vendor/protect_f",
++	};
++	for (const char* mount_point : required_mounts) {
++		if (!pm.Mount_By_Path(mount_point, false)) {
++			LOGERR("LXX521 TrustKernel: unable to mount %s\n", mount_point);
++			return false;
++		}
++	}
++
++	// The device-tree init rc prepares isolated T6 working copies and starts teed.
++	if (property_set("twrp.mount_to_decrypt", "1") != 0) {
++		LOGERR("LXX521 TrustKernel: unable to trigger TEE startup\n");
++		return false;
++	}
++
++	// Wait at most 60 seconds. Do not enter vold's blocking waitForService()
++	// path until both the vendor KeyMint HAL and recovery Keystore2 are present.
++	for (int attempt = 0; attempt < 600; ++attempt) {
++		char trustkernel_ready[PROPERTY_VALUE_MAX] = {};
++		property_get("vendor.trustkernel.ready", trustkernel_ready, "false");
++		if (strcmp(trustkernel_ready, "true") == 0 &&
++			LXX521_Aidl_Service_Ready("android.hardware.security.keymint.IKeyMintDevice/default") &&
++			LXX521_Aidl_Service_Ready("android.system.keystore2.IKeystoreService/default")) {
++			LOGINFO("LXX521 TrustKernel and AIDL KeyMint/Keystore2 are ready\n");
++			return true;
++		}
++		usleep(100000);
++	}
++
++	LOGERR("LXX521 TrustKernel/KeyMint/Keystore2 did not become ready within 60 seconds\n");
++	return false;
++}
++#endif
+ 
+ std::string additional_fstab = "/etc/additional.fstab";
+ TWPartitionManager::TWPartitionManager(void) {
+@@ -641,8 +694,13 @@
+ 		if (!Decrypt_Data->Key_Directory.empty()) {
+ 			Set_Crypto_Type("file");
+ #ifdef TW_INCLUDE_FBE_METADATA_DECRYPT
+ #ifdef USE_FSCRYPT
+-			if (android::vold::fscrypt_mount_metadata_encrypted(Decrypt_Data->Actual_Block_Device, Decrypt_Data->Mount_Point, false, false, Decrypt_Data->Current_File_System, TWFunc::Path_Exists(additional_fstab) ? additional_fstab : "")) {
++			bool metadata_key_services_ready = true;
++#ifdef TW_LXX521_TRUSTKERNEL
++			metadata_key_services_ready = Wait_For_LXX521_TrustKernel(*this);
++#endif
++			if (metadata_key_services_ready &&
++				android::vold::fscrypt_mount_metadata_encrypted(Decrypt_Data->Actual_Block_Device, Decrypt_Data->Mount_Point, false, false, Decrypt_Data->Current_File_System, TWFunc::Path_Exists(additional_fstab) ? additional_fstab : "")) {
+ 				std::string crypto_blkdev = android::base::GetProperty("ro.crypto.fs_crypto_blkdev", "error");
+ 				Decrypt_Data->Decrypted_Block_Device = crypto_blkdev;
+ 				LOGINFO("Successfully decrypted metadata encrypted data partition with new block device: '%s'\n", crypto_blkdev.c_str());
+@@ -658,8 +716,11 @@
+ 				} else {
+ 					LOGINFO("Failed to mount data after metadata decrypt\n");
+ 				}
+ 			} else {
+-				LOGINFO("Unable to decrypt metadata encryption\n");
++				if (!metadata_key_services_ready)
++					LOGERR("Skipping metadata decryption because LXX521 TrustKernel/KeyMint is not ready\n");
++				else
++					LOGINFO("Unable to decrypt metadata encryption\n");
+ 			}
+ #else
+ 			LOGERR("Metadata FBE decrypt support not present in this build\n");
+@@ -2464,5 +2525,12 @@ void TWPartitionManager::UnMount_Main_Partitions(void) {
+ 	LOGINFO("Unmounting main partitions...\n");
+ 
+ 	TWPartition *Partition = Find_Partition_By_Path ("/vendor");
+-	if (Partition != NULL) UnMount_By_Path("/vendor", false);
++#ifdef TW_LXX521_TRUSTKERNEL
++	char trustkernel_ready[PROPERTY_VALUE_MAX] = {};
++	property_get("vendor.trustkernel.ready", trustkernel_ready, "false");
++	if (Partition != NULL && strcmp(trustkernel_ready, "true") != 0)
++#else
++	if (Partition != NULL)
++#endif
++		UnMount_By_Path("/vendor", false);
+ 	UnMount_By_Path (Get_Android_Root_Path(), true);

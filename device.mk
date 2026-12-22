@@ -101,10 +101,13 @@ PRODUCT_PACKAGES += \
 LXX521_RECOVERY_ROOT := $(TARGET_COPY_OUT_RECOVERY)/root
 LXX521_TK_VENDOR := $(DEVICE_PATH)/prebuilt/recovery/vendor
 
-# Recovery init and TrustKernel VINTF manifests
+# Recovery init files imported by init.recovery.mt6878.rc
 PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/recovery/root/init.recovery.project.rc:$(LXX521_RECOVERY_ROOT)/init.recovery.project.rc \
     $(DEVICE_PATH)/recovery/root/init.recovery.trustkernel.rc:$(LXX521_RECOVERY_ROOT)/init.recovery.trustkernel.rc
 
+# The stock vendor partition supplies the VINTF manifest and TrustKernel
+# binaries when it is mounted; do not duplicate those files in the ramdisk.
 # These VINTF copies are intentionally commented out:
 # the actual stock vendor partition contains both manifests, and the recovery
 # init file mounts that stock vendor partition at /vendor. Files copied under

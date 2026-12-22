@@ -145,15 +145,12 @@ BOARD_MAIN_SIZE = 9661579264
 BOARD_MAIN_PARTITION_LIST = \
     odm_dlkm product system system_ext vendor vendor_dlkm
 
-
-
 # PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
 
 # Duplicate kernel definitions (originally present).
 # The active kernel definitions are above.
 # TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/kernel
 # BOARD_KERNEL_IMAGE_NAME := kernel
-
 
 # Properties
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/system.prop
@@ -180,14 +177,19 @@ VENDOR_SECURITY_PATCH := 2025-04-05
 PLATFORM_VERSION := 15.0.0
 
 # Encryption / FBE
-TW_INCLUDE_CRYPTO := false
-TW_INCLUDE_CRYPTO_FBE := false
-TW_INCLUDE_FBE_METADATA_DECRYPT := false
+TW_INCLUDE_CRYPTO := true
+TW_INCLUDE_CRYPTO_FBE := true
+TW_INCLUDE_FBE_METADATA_DECRYPT := true
 TW_USE_FSCRYPT_POLICY := 2
+TW_SKIP_KEYMASTER_VERSION_DETECT := true
 
 BOARD_USES_METADATA_PARTITION := true
 BOARD_ROOT_EXTRA_FOLDERS += metadata
 TW_PREPARE_DATA_MEDIA_EARLY := true
+
+# device recovery fstab
+TW_SKIP_ADDITIONAL_FSTAB := true
+
 
 # TWRP Configuration
 TW_THEME := portrait_hdpi
@@ -208,26 +210,12 @@ TW_H_OFFSET := -95
 # Include python, for ABX conversion
 TW_INCLUDE_PYTHON := true
 
-
-# OrangeFox Size Reduction
-# FOX_DRASTIC_SIZE_REDUCTION := 1
-# FOX_EXTREME_SIZE_REDUCTION := 1
-
-# FOX_REMOVE_AAPT := 1
-
-# FOX_REMOVE_BASH := 1
-# FOX_REMOVE_ZIP_BINARY := 1
-
-
-# Language Setting (English Only)
-TW_EXTRA_LANGUAGES := false
-TW_DEFAULT_LANGUAGE := en-US
-
 # Optional vendor module configuration
 
 # TW_LOAD_VENDOR_MODULES_EXCLUDE_GKI := true
 # TW_LOAD_VENDOR_MODULES := ...
 # TW_LOAD_VENDOR_BOOT_MODULES := true
+
 
 # Vendor_boot recovery ramdisk
 BOARD_USES_RECOVERY_AS_BOOT := false
@@ -237,8 +225,12 @@ BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
 # BOARD_MOVE_GSI_AVB_KEYS_TO_VENDOR_BOOT :=
 BOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT := true
 
+# Maintainer
+OF_MAINTAINER := Kotler
+
 # ADB
 TW_INCLUDE_ADB := true
 TW_INCLUDE_FASTBOOTD := true
 TWRP_INCLUDE_LOGCAT := true
 TARGET_USES_LOGD := true
+TW_LXX521_TRUSTKERNEL := true

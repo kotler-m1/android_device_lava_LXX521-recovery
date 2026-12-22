@@ -1,2 +1,3 @@
 # LAVA LXX521 project-specific recovery initialization.
 # No additional actions required in the diagnostic build.
+import /init.recovery.trustkernel.rc

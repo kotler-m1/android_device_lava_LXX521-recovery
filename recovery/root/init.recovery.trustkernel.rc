@@ -1,30 +1,26 @@
-# ==========================================================
-# LAVA LXX521 - TrustKernel Recovery Integration
-# MT6878 / KeyMint 3.0 AIDL / Gatekeeper AIDL
-# ==========================================================
+# LAVA LXX521 / MT6878 TrustKernel bootstrap for OrangeFox 12.1.
+# Imported from init.recovery.project.rc.
 
 on init
-    # Mount points must exist before post-fs mount actions.
-    mkdir /vendor 0755 root root
-
-    mkdir /mnt/vendor 0755 root root
+    mkdir /mnt/vendor 0755 system system
     mkdir /mnt/vendor/persist 0770 system system
     mkdir /mnt/vendor/protect_f 0770 system system
-
-    # Temporary TrustKernel runtime paths avoid a circular dependency on
-    # encrypted /data being mounted before the TEE can start.
+    mkdir /mnt/vendor/protect_s 0770 system system
     mkdir /mnt/twrp_t6 0770 system system
     mkdir /mnt/twrp_t6/fs 0770 system system
     mkdir /mnt/twrp_t6/app 0770 system system
     mkdir /mnt/twrp_t6/log 0770 system system
 
-# ==========================================================
-# TRUSTKERNEL TEE DAEMON
-# ==========================================================
+service trustkernel_prepare /sbin/trustkernel.twrp.sh
+    class core
+    user root
+    group root
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
 
-# Keep the device-specific TrustKernel arguments and RPMB permissions used by
-# the stock LXX521 vendor image.
-
+# Keep the TEE and HALs disabled until the C++ pre-decrypt hook has mounted
+# vendor/persist/protect_f and triggered this action.
 service teed /vendor/bin/teed \
     --tzdev /dev/tkcore_admin \
     --datapath /mnt/twrp_t6/fs \
@@ -32,8 +28,8 @@ service teed /vendor/bin/teed \
     --systapath /vendor/app/t6 \
     --rpmbdev /dev/mmcblk0rpmb \
     --rpmbdev /dev/rpmb0 \
-    --prot /mnt/vendor/persist/t6 \
-    --prot /mnt/vendor/protect_f/tee \
+    --prot /mnt/vendor/persist/t6_twrp \
+    --prot /mnt/vendor/protect_f/tee_twrp \
     --prebuilt /vendor/app/t6/data \
     --logpath /mnt/twrp_t6/log/tkcore.log \
     --proprefix vendor.trustkernel
@@ -41,33 +37,57 @@ service teed /vendor/bin/teed \
     user system
     group system
     capabilities SYS_RAWIO
-    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64
     disabled
-
-# ==========================================================
-# START KEYMINT AFTER TEE PROCESS STARTS
-# ==========================================================
+    seclabel u:r:recovery:s0
 
 service vendor.keymint-3-0-trustkernel /vendor/bin/hw/android.hardware.security.keymint@3.0-service.trustkernel
     class early_hal
     user system
     group system
-    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64
     disabled
-
-# ==========================================================
-# GATEKEEPER
-# ==========================================================
+    seclabel u:r:recovery:s0
 
 service vendor.gatekeeper /vendor/bin/hw/android.hardware.gatekeeper-service.trustkernel
     class hal
     user system
     group system
-    setenv LD_LIBRARY_PATH /vendor/lib64:/system/lib64
     disabled
+    seclabel u:r:recovery:s0
 
-# ==========================================================
-# SERVICE STARTUP SEQUENCE
-# ==========================================================
+# Mounting is performed by PartitionManager before this property is set.
+# Wait for the TEE device nodes, then create isolated T6 working copies.
+on property:twrp.mount_to_decrypt=1
+    setprop vendor.trustkernel.ready false
+    setprop vendor.trustkernel.prepare.result pending
+    wait /vendor/bin/teed 10
+    wait /dev/tkcore_admin 10
+    wait /dev/rpmb0 10
+    start trustkernel_prepare
 
-# The service state confirms teed started; do not fake the TEE ready property.
+on property:vendor.trustkernel.prepare.result=success
+    setprop vendor.trustkernel.fs.mode 3
+    setprop vendor.trustkernel.fs.state prepare
+
+on property:vendor.trustkernel.prepare.result=failure
+    setprop vendor.trustkernel.fs.state failed
+
+# TrustKernel's stock prepare -> ready transition, using temporary recovery
+# paths because userdata is not mounted when metadata encryption is unlocked.
+on property:vendor.trustkernel.fs.state=prepare
+    mkdir /mnt/twrp_t6/fs 0770 system system
+    mkdir /mnt/twrp_t6/app 0770 system system
+    mkdir /mnt/twrp_t6/log 0770 system system
+    chown system system /mnt/twrp_t6/fs
+    chown system system /mnt/twrp_t6/app
+    chown system system /mnt/twrp_t6/log
+    chmod 0770 /mnt/twrp_t6/fs
+    chmod 0770 /mnt/twrp_t6/app
+    chmod 0770 /mnt/twrp_t6/log
+    setprop vendor.trustkernel.fs.state ready
+
+on property:vendor.trustkernel.fs.state=ready
+    start teed
+
+on property:vendor.trustkernel.ready=true
+    start vendor.keymint-3-0-trustkernel
+    start vendor.gatekeeper
