@@ -1,8 +1,8 @@
 diff --git a/Android.mk b/Android.mk
-index 0000000..0000000 100644
+index 7395a48be..453dc97e3 100755
 --- a/Android.mk
 +++ b/Android.mk
-@@ -348,6 +348,9 @@
+@@ -369,6 +369,9 @@ ifeq ($(TW_INCLUDE_CRYPTO), true)
      endif
      TW_INCLUDE_LIBRESETPROP := true
  endif
@@ -12,12 +12,11 @@ index 0000000..0000000 100644
  ifeq ($(TW_INCLUDE_ZSTD), true)
      LOCAL_CFLAGS += -DTW_INCLUDE_ZSTD
      TWRP_REQUIRED_MODULES += \
-
 diff --git a/partitionmanager.cpp b/partitionmanager.cpp
-index 0000000..0000000 100644
+index b52a7d491..3751c70ac 100755
 --- a/partitionmanager.cpp
 +++ b/partitionmanager.cpp
-@@ -45,6 +45,10 @@
+@@ -50,6 +50,10 @@
  #include <android-base/logging.h>
  #include <android-base/properties.h>
  #include <android-base/strings.h>
@@ -28,11 +27,10 @@ index 0000000..0000000 100644
  #include <fstab/fstab.h>
  #include <fs_avb/fs_avb.h>
  #include <fs_mgr.h>
-@@ -120,6 +124,55 @@
- 
+@@ -128,6 +132,55 @@ using android::fs_mgr::MetadataBuilder;
  extern bool datamedia;
  std::vector<users_struct> Users_List;
-+
+ 
 +#ifdef TW_LXX521_TRUSTKERNEL
 +static bool LXX521_Aidl_Service_Ready(const char* service_name) {
 +	AIBinder* binder = AServiceManager_checkService(service_name);
@@ -81,11 +79,11 @@ index 0000000..0000000 100644
 +	return false;
 +}
 +#endif
- 
++
  std::string additional_fstab = "/etc/additional.fstab";
+ 
  TWPartitionManager::TWPartitionManager(void) {
-@@ -641,8 +694,13 @@
- 		if (!Decrypt_Data->Key_Directory.empty()) {
+@@ -682,7 +735,12 @@ void TWPartitionManager::Decrypt_Data() {
  			Set_Crypto_Type("file");
  #ifdef TW_INCLUDE_FBE_METADATA_DECRYPT
  #ifdef USE_FSCRYPT
@@ -99,8 +97,7 @@ index 0000000..0000000 100644
  				std::string crypto_blkdev = android::base::GetProperty("ro.crypto.fs_crypto_blkdev", "error");
  				Decrypt_Data->Decrypted_Block_Device = crypto_blkdev;
  				LOGINFO("Successfully decrypted metadata encrypted data partition with new block device: '%s'\n", crypto_blkdev.c_str());
-@@ -658,8 +716,11 @@
- 				} else {
+@@ -700,7 +758,10 @@ void TWPartitionManager::Decrypt_Data() {
  					LOGINFO("Failed to mount data after metadata decrypt\n");
  				}
  			} else {
@@ -112,10 +109,10 @@ index 0000000..0000000 100644
  			}
  #else
  			LOGERR("Metadata FBE decrypt support not present in this build\n");
-@@ -2464,5 +2525,12 @@ void TWPartitionManager::UnMount_Main_Partitions(void) {
- 	LOGINFO("Unmounting main partitions...\n");
+@@ -2625,7 +2686,14 @@ void TWPartitionManager::UnMount_Main_Partitions(void) {
  
  	TWPartition *Partition = Find_Partition_By_Path ("/vendor");
+ 
 -	if (Partition != NULL) UnMount_By_Path("/vendor", false);
 +#ifdef TW_LXX521_TRUSTKERNEL
 +	char trustkernel_ready[PROPERTY_VALUE_MAX] = {};
@@ -126,3 +123,5 @@ index 0000000..0000000 100644
 +#endif
 +		UnMount_By_Path("/vendor", false);
  	UnMount_By_Path (Get_Android_Root_Path(), true);
+ 	Partition = Find_Partition_By_Path ("/product");
+ 	if (Partition != NULL) UnMount_By_Path("/product", false);
