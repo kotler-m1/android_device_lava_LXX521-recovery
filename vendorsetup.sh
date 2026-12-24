@@ -60,12 +60,28 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
 
     # Display
     export OF_SCREEN_H=2400
-    export OF_STATUS_H=10
+    export OF_STATUS_H=72
     export OF_STATUS_INDENT_LEFT=48
     export OF_STATUS_INDENT_RIGHT=48
     export OF_CLOCK_POS=1
+    export OF_HIDE_NOTCH=1
     export OF_ALLOW_DISABLE_NAVBAR=0
-    export FOX_LOCAL_CALLBACK_SCRIPT="$ANDROID_BUILD_TOP/device/lava/lxx521/fox-ui-defaults.sh"
+
+    # LXX521 recovery UI defaults
+    FOX_UI_THEME_DIR="$ANDROID_BUILD_TOP/bootable/recovery/gui/theme/portrait_hdpi/themes"
+    FOX_DEFAULT_THEME="Gray"
+
+    cp -f "$FOX_UI_THEME_DIR/styles/${FOX_DEFAULT_THEME}.xml" \
+          "$FOX_UI_THEME_DIR/style.xml"
+
+    # Enable three-button navigation and disable gestures
+    sed -i -E \
+        -e 's/name="navbar_disable" value="[^"]*"/name="navbar_disable" value="0"/' \
+        -e 's/name="navbar_disable_add" value="[^"]*"/name="navbar_disable_add" value="0"/' \
+        -e 's/name="screen_h" value="[^"]*"/name="screen_h" value="2400"/' \
+        -e 's/name="real_gestures_enable" value="[^"]*"/name="real_gestures_enable" value="0"/' \
+        "$FOX_UI_THEME_DIR/navbar.xml"
+
     export OF_HIDE_NOTCH=1
 
     # Tools
