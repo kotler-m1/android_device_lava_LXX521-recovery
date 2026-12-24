@@ -4,10 +4,10 @@ set -eu
 PATH=/sbin:/system/bin:/system/xbin
 export PATH
 
-PERSIST_SOURCE="/mnt/vendor/persist/t6"
-PERSIST_WORK="/mnt/vendor/persist/t6_twrp"
-PROTECT_SOURCE="/mnt/vendor/protect_f/tee"
-PROTECT_WORK="/mnt/vendor/protect_f/tee_twrp"
+PERSIST_SOURCE="/persist/t6"
+PERSIST_WORK="/persist/t6_twrp"
+PROTECT_SOURCE="/protect_f/tee"
+PROTECT_WORK="/protect_f/tee_twrp"
 
 fail() {
     echo "trustkernel.twrp.sh: $*" >&2
@@ -19,7 +19,7 @@ fail() {
 [ -d "$PROTECT_SOURCE" ] || fail "missing source directory: $PROTECT_SOURCE"
 
 # Only remove the recovery-specific working copies. Never remove or alter the
-# stock /mnt/vendor/persist/t6 or /mnt/vendor/protect_f/tee directories.
+# stock /persist/t6 or /protect_f/tee directories.
 rm -rf "$PERSIST_WORK" "$PROTECT_WORK"
 mkdir -p "$PERSIST_WORK" "$PROTECT_WORK"
 

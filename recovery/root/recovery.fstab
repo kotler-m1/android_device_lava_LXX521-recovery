@@ -13,9 +13,9 @@ odm_dlkm                                         /odm_dlkm              erofs   
 system_dlkm                                      /system_dlkm           erofs   ro                                          wait,slotselect,logical
 /dev/block/by-name/metadata                      /metadata              f2fs    noatime,nosuid,nodev,discard                wait,check,formattable
 /dev/block/by-name/userdata                      /data                  f2fs    noatime,nosuid,nodev,discard,noflush_merge,fsync_mode=nobarrier,reserve_root=134217,resgid=1065,inlinecrypt wait,check,formattable,quota,latemount,resize,reservedsize=128m,checkpoint=fs,fileencryption=aes-256-xts:aes-256-cts:v2+inlinecrypt_optimized,keydirectory=/metadata/vold/metadata_encryption,fsverity
-/dev/block/by-name/persist                       /mnt/vendor/persist    ext4    noatime,nosuid,nodev,noauto_da_alloc,commit=1,nodelalloc wait,check,formattable,mounttodecrypt
-/dev/block/by-name/protect1                      /mnt/vendor/protect_f  ext4    noatime,nosuid,nodev,noauto_da_alloc,commit=1,nodelalloc wait,check,mounttodecrypt
-/dev/block/by-name/protect2                      /mnt/vendor/protect_s  ext4    noatime,nosuid,nodev,noauto_da_alloc,commit=1,nodelalloc wait,check
+/dev/block/by-name/persist                       /persist    ext4    noatime,nosuid,nodev,noauto_da_alloc,commit=1,nodelalloc wait,check,formattable,mounttodecrypt
+/dev/block/by-name/protect1                      /protect_f  ext4    noatime,nosuid,nodev,noauto_da_alloc,commit=1,nodelalloc wait,check,mounttodecrypt
+/dev/block/by-name/protect2                      /protect_s  ext4    noatime,nosuid,nodev,noauto_da_alloc,commit=1,nodelalloc wait,check
 /dev/block/by-name/misc                          /misc                  emmc    defaults                                    defaults
 
 /dev/block/by-name/frp /persistent emmc defaults defaults

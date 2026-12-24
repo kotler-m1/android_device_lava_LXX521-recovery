@@ -12,8 +12,25 @@ index 7395a48be..453dc97e3 100755
  ifeq ($(TW_INCLUDE_ZSTD), true)
      LOCAL_CFLAGS += -DTW_INCLUDE_ZSTD
      TWRP_REQUIRED_MODULES += \
+diff --git a/etc/init/keystore2.rc b/etc/init/keystore2.rc
+index fa6266245..9592f3a0c 100644
+--- a/etc/init/keystore2.rc
++++ b/etc/init/keystore2.rc
+@@ -6,11 +6,10 @@
+ #
+ # See system/core/init/README.md for information on the init.rc language.
+ 
+-on late-init
+-    start keystore2
+ 
+ service keystore2 /system/bin/keystore2 /tmp/misc/keystore
+     class early_hal
++    disabled
+     user root
+     group keystore readproc log
+     writepid /dev/cpuset/foreground/tasks
 diff --git a/partitionmanager.cpp b/partitionmanager.cpp
-index b52a7d491..3751c70ac 100755
+index b52a7d491..213a8a1cd 100755
 --- a/partitionmanager.cpp
 +++ b/partitionmanager.cpp
 @@ -50,6 +50,10 @@
@@ -45,8 +62,8 @@ index b52a7d491..3751c70ac 100755
 +	// The TEE executable, libraries and KeyMint HAL are provided by stock vendor.
 +	const char* required_mounts[] = {
 +		"/vendor",
-+		"/mnt/vendor/persist",
-+		"/mnt/vendor/protect_f",
++		"/persist",
++		"/protect_f",
 +	};
 +	for (const char* mount_point : required_mounts) {
 +		if (!pm.Mount_By_Path(mount_point, false)) {

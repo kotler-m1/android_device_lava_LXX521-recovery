@@ -3,9 +3,9 @@
 
 on init
     mkdir /mnt/vendor 0755 system system
-    mkdir /mnt/vendor/persist 0770 system system
-    mkdir /mnt/vendor/protect_f 0770 system system
-    mkdir /mnt/vendor/protect_s 0770 system system
+    mkdir /persist 0770 system system
+    mkdir /protect_f 0770 system system
+    mkdir /protect_s 0770 system system
     mkdir /mnt/twrp_t6 0770 system system
     mkdir /mnt/twrp_t6/fs 0770 system system
     mkdir /mnt/twrp_t6/app 0770 system system
@@ -28,8 +28,8 @@ service teed /vendor/bin/teed \
     --systapath /vendor/app/t6 \
     --rpmbdev /dev/mmcblk0rpmb \
     --rpmbdev /dev/rpmb0 \
-    --prot /mnt/vendor/persist/t6_twrp \
-    --prot /mnt/vendor/protect_f/tee_twrp \
+    --prot /persist/t6_twrp \
+    --prot /protect_f/tee_twrp \
     --prebuilt /vendor/app/t6/data \
     --logpath /mnt/twrp_t6/log/tkcore.log \
     --proprefix vendor.trustkernel
@@ -91,3 +91,4 @@ on property:vendor.trustkernel.fs.state=ready
 on property:vendor.trustkernel.ready=true
     start vendor.keymint-3-0-trustkernel
     start vendor.gatekeeper
+    start keystore2
