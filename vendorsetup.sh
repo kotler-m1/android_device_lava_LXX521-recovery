@@ -82,8 +82,6 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
         -e 's/name="real_gestures_enable" value="[^"]*"/name="real_gestures_enable" value="0"/' \
         "$FOX_UI_THEME_DIR/navbar.xml"
 
-    export OF_HIDE_NOTCH=1
-
     # Tools
     export FOX_EXCLUDE_NANO_EDITOR=1
     export FOX_ENABLE_APP_MANAGER=1
