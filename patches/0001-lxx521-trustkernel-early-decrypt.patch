@@ -30,7 +30,7 @@ index fa6266245..9592f3a0c 100644
      group keystore readproc log
      writepid /dev/cpuset/foreground/tasks
 diff --git a/partitionmanager.cpp b/partitionmanager.cpp
-index b52a7d491..213a8a1cd 100755
+index b52a7d491..c3adeeba0 100755
 --- a/partitionmanager.cpp
 +++ b/partitionmanager.cpp
 @@ -50,6 +50,10 @@
@@ -126,19 +126,18 @@ index b52a7d491..213a8a1cd 100755
  			}
  #else
  			LOGERR("Metadata FBE decrypt support not present in this build\n");
-@@ -2625,7 +2686,14 @@ void TWPartitionManager::UnMount_Main_Partitions(void) {
+@@ -2625,7 +2686,13 @@ void TWPartitionManager::UnMount_Main_Partitions(void) {
  
  	TWPartition *Partition = Find_Partition_By_Path ("/vendor");
  
 -	if (Partition != NULL) UnMount_By_Path("/vendor", false);
 +#ifdef TW_LXX521_TRUSTKERNEL
-+	char trustkernel_ready[PROPERTY_VALUE_MAX] = {};
-+	property_get("vendor.trustkernel.ready", trustkernel_ready, "false");
-+	if (Partition != NULL && strcmp(trustkernel_ready, "true") != 0)
++	// LXX521 TrustKernel and KeyMint binaries are provided by /vendor.
++	// Keep /vendor mounted throughout recovery initialization and decryption.
 +#else
 +	if (Partition != NULL)
-+#endif
 +		UnMount_By_Path("/vendor", false);
++#endif
  	UnMount_By_Path (Get_Android_Root_Path(), true);
  	Partition = Find_Partition_By_Path ("/product");
  	if (Partition != NULL) UnMount_By_Path("/product", false);

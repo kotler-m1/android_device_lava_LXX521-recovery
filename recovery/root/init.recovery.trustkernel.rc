@@ -62,6 +62,17 @@ on property:twrp.mount_to_decrypt=1
     wait /vendor/bin/teed 10
     wait /dev/tkcore_admin 10
     wait /dev/rpmb0 10
+    wait /dev/tkcore_client 10
+
+    chown system system /dev/tkcore_admin
+    chmod 0600 /dev/tkcore_admin
+
+    chown root system /dev/tkcore_client
+    chmod 0660 /dev/tkcore_client
+
+    chown root system /dev/rpmb0
+    chmod 0660 /dev/rpmb0
+
     start trustkernel_prepare
 
 on property:vendor.trustkernel.prepare.result=success
