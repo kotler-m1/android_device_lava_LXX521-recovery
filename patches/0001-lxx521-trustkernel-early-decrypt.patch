@@ -44,7 +44,7 @@ index b52a7d491..c3adeeba0 100755
  #include <fstab/fstab.h>
  #include <fs_avb/fs_avb.h>
  #include <fs_mgr.h>
-@@ -128,6 +132,55 @@ using android::fs_mgr::MetadataBuilder;
+@@ -128,6 +132,56 @@ using android::fs_mgr::MetadataBuilder;
  extern bool datamedia;
  std::vector<users_struct> Users_List;
  
@@ -61,6 +61,7 @@ index b52a7d491..c3adeeba0 100755
 +	// Setup_Fstab_Partitions() may have unmounted /vendor before Decrypt_Data().
 +	// The TEE executable, libraries and KeyMint HAL are provided by stock vendor.
 +	const char* required_mounts[] = {
++		"/system",
 +		"/vendor",
 +		"/persist",
 +		"/protect_f",
@@ -100,7 +101,7 @@ index b52a7d491..c3adeeba0 100755
  std::string additional_fstab = "/etc/additional.fstab";
  
  TWPartitionManager::TWPartitionManager(void) {
-@@ -682,7 +735,12 @@ void TWPartitionManager::Decrypt_Data() {
+@@ -682,7 +736,12 @@ void TWPartitionManager::Decrypt_Data() {
  			Set_Crypto_Type("file");
  #ifdef TW_INCLUDE_FBE_METADATA_DECRYPT
  #ifdef USE_FSCRYPT
@@ -114,7 +115,7 @@ index b52a7d491..c3adeeba0 100755
  				std::string crypto_blkdev = android::base::GetProperty("ro.crypto.fs_crypto_blkdev", "error");
  				Decrypt_Data->Decrypted_Block_Device = crypto_blkdev;
  				LOGINFO("Successfully decrypted metadata encrypted data partition with new block device: '%s'\n", crypto_blkdev.c_str());
-@@ -700,7 +758,10 @@ void TWPartitionManager::Decrypt_Data() {
+@@ -700,7 +759,10 @@ void TWPartitionManager::Decrypt_Data() {
  					LOGINFO("Failed to mount data after metadata decrypt\n");
  				}
  			} else {
@@ -126,7 +127,7 @@ index b52a7d491..c3adeeba0 100755
  			}
  #else
  			LOGERR("Metadata FBE decrypt support not present in this build\n");
-@@ -2625,7 +2686,13 @@ void TWPartitionManager::UnMount_Main_Partitions(void) {
+@@ -2625,7 +2687,13 @@ void TWPartitionManager::UnMount_Main_Partitions(void) {
  
  	TWPartition *Partition = Find_Partition_By_Path ("/vendor");
  

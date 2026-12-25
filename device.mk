@@ -107,6 +107,12 @@ PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/recovery/root/init.recovery.trustkernel.rc:$(LXX521_RECOVERY_ROOT)/init.recovery.trustkernel.rc \
     $(DEVICE_PATH)/recovery/root/sbin/trustkernel.twrp.sh:$(LXX521_RECOVERY_ROOT)/sbin/trustkernel.twrp.sh
 
+# Recovery-only VINTF compatibility manifests.
+# Stock vendor and framework manifests remain untouched.
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/recovery/root/vintf/vendor_manifest.xml:$(LXX521_RECOVERY_ROOT)/vintf/vendor_manifest.xml \
+    $(DEVICE_PATH)/recovery/root/vintf/framework_manifest.xml:$(LXX521_RECOVERY_ROOT)/vintf/framework_manifest.xml
+
 # The stock vendor partition supplies the VINTF manifest and TrustKernel
 # binaries when it is mounted; do not duplicate those files in the ramdisk.
 # These VINTF copies are intentionally commented out:
