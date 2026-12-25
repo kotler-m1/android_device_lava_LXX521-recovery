@@ -68,7 +68,7 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
     export OF_ALLOW_DISABLE_NAVBAR=0
 
     # LXX521 recovery UI defaults
-    # Use Android source-root-relative paths, following the chime reference.
+    # Use Android source-root-relative paths.
     FOX_UI_THEME_DIR="bootable/recovery/gui/theme/portrait_hdpi/themes"
 
     if [ ! -f "$FOX_UI_THEME_DIR/styles/Gray.xml" ]; then
