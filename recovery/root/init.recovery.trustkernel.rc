@@ -1,4 +1,5 @@
-# LAVA LXX521 / MT6878 TrustKernel bootstrap for OrangeFox 12.1.
+# LAVA LXX521 / MT6878 TrustKernel bootstrap for OrangeFox (12.1 / 14.1).
+# Fixed paths: /persist, /protect_f, /dev/rpmb0 only, and explicit LD_LIBRARY_PATH.
 # Imported from init.recovery.project.rc.
 
 on init
@@ -19,20 +20,20 @@ service trustkernel_prepare /sbin/trustkernel.twrp.sh
     oneshot
     seclabel u:r:recovery:s0
 
-# Keep the TEE and HALs disabled until the C++ pre-decrypt hook has mounted
-# vendor/persist/protect_f and triggered this action.
+# Keep the TEE and HALs disabled until Wait_For_LXX521_TrustKernel() mounts
+# /vendor, /persist, and /protect_f and sets twrp.mount_to_decrypt=1.
 service teed /vendor/bin/teed \
     --tzdev /dev/tkcore_admin \
     --datapath /mnt/twrp_t6/fs \
     --sptapath /mnt/twrp_t6/app \
     --systapath /vendor/app/t6 \
-    --rpmbdev /dev/mmcblk0rpmb \
     --rpmbdev /dev/rpmb0 \
     --prot /persist/t6_twrp \
     --prot /protect_f/tee_twrp \
     --prebuilt /vendor/app/t6/data \
     --logpath /mnt/twrp_t6/log/tkcore.log \
     --proprefix vendor.trustkernel
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64
     class core
     user system
     group system
@@ -41,6 +42,7 @@ service teed /vendor/bin/teed \
     seclabel u:r:recovery:s0
 
 service vendor.keymint-3-0-trustkernel /vendor/bin/hw/android.hardware.security.keymint@3.0-service.trustkernel
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64
     class early_hal
     user system
     group system
@@ -48,14 +50,13 @@ service vendor.keymint-3-0-trustkernel /vendor/bin/hw/android.hardware.security.
     seclabel u:r:recovery:s0
 
 service vendor.gatekeeper /vendor/bin/hw/android.hardware.gatekeeper-service.trustkernel
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64
     class hal
     user system
     group system
     disabled
     seclabel u:r:recovery:s0
 
-# Mounting is performed by PartitionManager before this property is set.
-# Wait for the TEE device nodes, then create isolated T6 working copies.
 on property:twrp.mount_to_decrypt=1
     setprop vendor.trustkernel.ready false
     setprop vendor.trustkernel.prepare.result pending
@@ -64,9 +65,8 @@ on property:twrp.mount_to_decrypt=1
     wait /dev/rpmb0 10
     wait /dev/tkcore_client 10
 
-    # Use recovery-only manifests compatible with libvintf@4.0.
-    # The stock vendor and system partitions remain unchanged.
-    mount none /system_root/system /system bind
+    # Bind-mount only recovery-compatible VINTF manifests.
+    # Do NOT bind-mount /system_root/system over /system (it shadows recovery binaries/libs).
     mount none /vintf/vendor_manifest.xml /vendor/etc/vintf/manifest.xml bind
     mount none /vintf/framework_manifest.xml /system/etc/vintf/manifest.xml bind
 
@@ -88,8 +88,6 @@ on property:vendor.trustkernel.prepare.result=success
 on property:vendor.trustkernel.prepare.result=failure
     setprop vendor.trustkernel.fs.state failed
 
-# TrustKernel's stock prepare -> ready transition, using temporary recovery
-# paths because userdata is not mounted when metadata encryption is unlocked.
 on property:vendor.trustkernel.fs.state=prepare
     mkdir /mnt/twrp_t6/fs 0770 system system
     mkdir /mnt/twrp_t6/app 0770 system system

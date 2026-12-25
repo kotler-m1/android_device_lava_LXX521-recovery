@@ -1,5 +1,6 @@
 #!/sbin/sh
 # Prepare private T6 working stores without modifying stock protected stores.
+# Fixed paths: /persist and /protect_f (matches recovery.fstab and live mounts).
 set -eu
 PATH=/sbin:/system/bin:/system/xbin
 export PATH
