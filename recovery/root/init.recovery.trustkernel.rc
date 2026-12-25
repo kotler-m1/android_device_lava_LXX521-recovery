@@ -66,6 +66,7 @@ on property:twrp.mount_to_decrypt=1
 
     # Use recovery-only manifests compatible with libvintf@4.0.
     # The stock vendor and system partitions remain unchanged.
+    mount none /system_root/system /system bind
     mount none /vintf/vendor_manifest.xml /vendor/etc/vintf/manifest.xml bind
     mount none /vintf/framework_manifest.xml /system/etc/vintf/manifest.xml bind
 

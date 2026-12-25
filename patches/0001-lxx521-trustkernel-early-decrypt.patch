@@ -61,7 +61,7 @@ index b52a7d491..c3adeeba0 100755
 +	// Setup_Fstab_Partitions() may have unmounted /vendor before Decrypt_Data().
 +	// The TEE executable, libraries and KeyMint HAL are provided by stock vendor.
 +	const char* required_mounts[] = {
-+		"/system",
++		"/system_root",
 +		"/vendor",
 +		"/persist",
 +		"/protect_f",
