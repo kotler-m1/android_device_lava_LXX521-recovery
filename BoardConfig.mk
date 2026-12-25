@@ -204,8 +204,6 @@ TW_DEFAULT_BRIGHTNESS := 1023
 TW_MAX_BRIGHTNESS := 2047
 TW_NO_SCREEN_BLANK := true
 TW_CUSTOM_BATTERY_PATH := "/sys/class/power_supply/battery"
-TW_Y_OFFSET := 95
-TW_H_OFFSET := -95
 
 # Include python, for ABX conversion
 TW_INCLUDE_PYTHON := true
