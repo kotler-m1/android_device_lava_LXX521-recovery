@@ -68,19 +68,30 @@ if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
     export OF_ALLOW_DISABLE_NAVBAR=0
 
     # LXX521 recovery UI defaults
-    FOX_UI_THEME_DIR="$ANDROID_BUILD_TOP/bootable/recovery/gui/theme/portrait_hdpi/themes"
-    FOX_DEFAULT_THEME="Gray"
+    # Use Android source-root-relative paths, following the chime reference.
+    FOX_UI_THEME_DIR="bootable/recovery/gui/theme/portrait_hdpi/themes"
 
-    cp -f "$FOX_UI_THEME_DIR/styles/${FOX_DEFAULT_THEME}.xml" \
-          "$FOX_UI_THEME_DIR/style.xml"
+    if [ ! -f "$FOX_UI_THEME_DIR/styles/Gray.xml" ]; then
+        echo "ERROR: Gray theme not found: $FOX_UI_THEME_DIR/styles/Gray.xml"
+        find "$FOX_UI_THEME_DIR/styles" -maxdepth 1 -type f -name '*.xml' -print 2>/dev/null
+        exit 1
+    fi
 
-    # Enable three-button navigation and disable gestures
-    sed -i -E \
-        -e 's/name="navbar_disable" value="[^"]*"/name="navbar_disable" value="0"/' \
-        -e 's/name="navbar_disable_add" value="[^"]*"/name="navbar_disable_add" value="0"/' \
-        -e 's/name="screen_h" value="[^"]*"/name="screen_h" value="2400"/' \
-        -e 's/name="real_gestures_enable" value="[^"]*"/name="real_gestures_enable" value="0"/' \
-        "$FOX_UI_THEME_DIR/navbar.xml"
+    # Set Gray as the default theme.
+    cp -v "$FOX_UI_THEME_DIR/styles/Gray.xml" "$FOX_UI_THEME_DIR/style.xml"
+
+    # Enable three-button navigation.
+    cat > "$FOX_UI_THEME_DIR/navbar.xml" <<'LXX521_NAVBAR_EOF'
+<?xml version="1.0"?>
+<recovery>
+    <variables>
+        <variable name="navbar_disable" value="0"/>
+        <variable name="navbar_disable_add" value="0"/>
+        <variable name="screen_h" value="2400"/>
+        <variable name="real_gestures_enable" value="0"/>
+    </variables>
+</recovery>
+LXX521_NAVBAR_EOF
 
     # Tools
     export FOX_EXCLUDE_NANO_EDITOR=1
