@@ -35,8 +35,8 @@ service teed /vendor/bin/teed \
     --sptapath /mnt/twrp_t6/app \
     --systapath /vendor/app/t6 \
     --rpmbdev /dev/rpmb0 \
-    --prot /persist/t6_twrp \
-    --prot /protect_f/tee_twrp \
+    --prot /persist/t6 \
+    --prot /protect_f/tee \
     --prebuilt /vendor/app/t6/data \
     --logpath /mnt/twrp_t6/log/tkcore.log \
     --proprefix vendor.trustkernel
