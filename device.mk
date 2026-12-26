@@ -111,7 +111,8 @@ PRODUCT_COPY_FILES += \
 # Stock vendor and framework manifests remain untouched.
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/recovery/root/vintf/vendor_manifest.xml:$(LXX521_RECOVERY_ROOT)/vintf/vendor_manifest.xml \
-    $(DEVICE_PATH)/recovery/root/vintf/framework_manifest.xml:$(LXX521_RECOVERY_ROOT)/vintf/framework_manifest.xml
+    $(DEVICE_PATH)/recovery/root/vintf/framework_manifest.xml:$(LXX521_RECOVERY_ROOT)/vintf/framework_manifest.xml \
+    $(DEVICE_PATH)/recovery/root/vintf/framework_manifest.xml:$(LXX521_RECOVERY_ROOT)/system/etc/vintf/manifest.xml
 
 # The stock vendor partition supplies the VINTF manifest and TrustKernel
 # binaries when it is mounted; do not duplicate those files in the ramdisk.

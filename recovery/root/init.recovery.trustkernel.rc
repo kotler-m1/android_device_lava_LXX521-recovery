@@ -67,8 +67,11 @@ on property:twrp.mount_to_decrypt=1
 
     # Bind-mount only recovery-compatible VINTF manifests.
     # Do NOT bind-mount /system_root/system over /system (it shadows recovery binaries/libs).
+    mount tmpfs tmpfs /vendor/etc/vintf/manifest mode=0755
     mount none /vintf/vendor_manifest.xml /vendor/etc/vintf/manifest.xml bind
-    mount none /vintf/framework_manifest.xml /system/etc/vintf/manifest.xml bind
+    mkdir /system/etc/vintf 0755 root root
+    copy /vintf/framework_manifest.xml /system/etc/vintf/manifest.xml
+    chmod 0644 /system/etc/vintf/manifest.xml
 
     chown system system /dev/tkcore_admin
     chmod 0600 /dev/tkcore_admin
