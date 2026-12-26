@@ -11,6 +11,13 @@ on init
     mkdir /mnt/twrp_t6/fs 0770 system system
     mkdir /mnt/twrp_t6/app 0770 system system
     mkdir /mnt/twrp_t6/log 0770 system system
+    # Hide stray device manifest fragment (android.hardware.health-service.example.xml)
+    # and install clean framework manifest before servicemanager/hwservicemanager start.
+    mkdir /system/etc/vintf 0755 root root
+    mkdir /system/etc/vintf/manifest 0755 root root
+    mount tmpfs tmpfs /system/etc/vintf/manifest mode=0755
+    copy /vintf/framework_manifest.xml /system/etc/vintf/manifest.xml
+    chmod 0644 /system/etc/vintf/manifest.xml
 
 service trustkernel_prepare /sbin/trustkernel.twrp.sh
     class core
@@ -67,11 +74,21 @@ on property:twrp.mount_to_decrypt=1
 
     # Bind-mount only recovery-compatible VINTF manifests.
     # Do NOT bind-mount /system_root/system over /system (it shadows recovery binaries/libs).
+    # Preserve only the 4 TrustKernel HAL fragments (drop broken mapper.mediatek.xml).
+    copy /vendor/etc/vintf/manifest/android.hardware.gatekeeper-service.trustkernel.xml /tmp/android.hardware.gatekeeper-service.trustkernel.xml
+    copy /vendor/etc/vintf/manifest/android.hardware.security.keymint@3.0-service.trustkernel.xml /tmp/android.hardware.security.keymint@3.0-service.trustkernel.xml
+    copy /vendor/etc/vintf/manifest/android.hardware.security.secureclock-service.trustkernel.xml /tmp/android.hardware.security.secureclock-service.trustkernel.xml
+    copy /vendor/etc/vintf/manifest/android.hardware.security.sharedsecret-service.trustkernel.xml /tmp/android.hardware.security.sharedsecret-service.trustkernel.xml
     mount tmpfs tmpfs /vendor/etc/vintf/manifest mode=0755
+    copy /tmp/android.hardware.gatekeeper-service.trustkernel.xml /vendor/etc/vintf/manifest/android.hardware.gatekeeper-service.trustkernel.xml
+    copy /tmp/android.hardware.security.keymint@3.0-service.trustkernel.xml /vendor/etc/vintf/manifest/android.hardware.security.keymint@3.0-service.trustkernel.xml
+    copy /tmp/android.hardware.security.secureclock-service.trustkernel.xml /vendor/etc/vintf/manifest/android.hardware.security.secureclock-service.trustkernel.xml
+    copy /tmp/android.hardware.security.sharedsecret-service.trustkernel.xml /vendor/etc/vintf/manifest/android.hardware.security.sharedsecret-service.trustkernel.xml
+    chmod 0644 /vendor/etc/vintf/manifest/android.hardware.gatekeeper-service.trustkernel.xml
+    chmod 0644 /vendor/etc/vintf/manifest/android.hardware.security.keymint@3.0-service.trustkernel.xml
+    chmod 0644 /vendor/etc/vintf/manifest/android.hardware.security.secureclock-service.trustkernel.xml
+    chmod 0644 /vendor/etc/vintf/manifest/android.hardware.security.sharedsecret-service.trustkernel.xml
     mount none /vintf/vendor_manifest.xml /vendor/etc/vintf/manifest.xml bind
-    mkdir /system/etc/vintf 0755 root root
-    copy /vintf/framework_manifest.xml /system/etc/vintf/manifest.xml
-    chmod 0644 /system/etc/vintf/manifest.xml
 
     chown system system /dev/tkcore_admin
     chmod 0600 /dev/tkcore_admin
