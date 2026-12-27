@@ -3,6 +3,7 @@
 # Imported from init.recovery.project.rc.
 
 on init
+    install_keyring
     mkdir /mnt/vendor 0755 system system
     mkdir /persist 0770 system system
     mkdir /protect_f 0770 system system
