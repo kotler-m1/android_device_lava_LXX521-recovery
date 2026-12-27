@@ -1,0 +1,159 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: kotler-m1 <lxx521@recovery>
+Date: Sun, 27 Dec 2026 09:30:00 +0530
+Subject: [PATCH] vold: Decrypt: add AIDL IGatekeeper/default fallback via libbinder_ndk
+
+Android 15 vendor images (such as LAVA LXX521 / TrustKernel) only expose
+android.hardware.gatekeeper.IGatekeeper/default (AIDL) and no longer provide
+android.hardware.gatekeeper@1.0::IGatekeeper/default (HIDL).
+
+When HIDL Gatekeeper is unavailable on fox_12.1 (which does not include
+hardware/interfaces/gatekeeper/aidl), fall back to calling AIDL verify()
+directly over libbinder_ndk and forward the returned HardwareAuthToken to
+IKeystoreAuthorization::addAuthToken().
+
+---
+ Decrypt.cpp | 124 +++++++++++++++++++++++++++++++++++++++++++++++++++---
+ 1 file changed, 121 insertions(+), 3 deletions(-)
+
+diff --git a/Decrypt.cpp b/Decrypt.cpp
+--- a/Decrypt.cpp
++++ b/Decrypt.cpp
+@@ -767,9 +767,126 @@
+ 			android::sp<android::hardware::gatekeeper::V1_0::IGatekeeper> gk_device;
+ 			gk_device = ::android::hardware::gatekeeper::V1_0::IGatekeeper::getService();
+ 			if (gk_device == nullptr) {
+-				printf("failed to get gatekeeper service\n");
+-				return Free_Return(retval, weaver_key, &pwd);
++				// AIDL fallback for android.hardware.gatekeeper.IGatekeeper/default
++				if (pwd.handle_len <= 0) {
++					printf("no password handle supplied\n");
++					return Free_Return(retval, weaver_key, &pwd);
++				}
++				AIBinder* gk_binder = AServiceManager_checkService("android.hardware.gatekeeper.IGatekeeper/default");
++				if (gk_binder == nullptr) {
++					printf("failed to get gatekeeper service\n");
++					return Free_Return(retval, weaver_key, &pwd);
++				}
++				static AIBinder_Class* gk_class = AIBinder_Class_define(
++					"android.hardware.gatekeeper.IGatekeeper",
++					[](void*) -> void* { return nullptr; },
++					[](void*) {},
++					[](AIBinder*, transaction_code_t, const AParcel*, AParcel*) -> binder_status_t {
++						return STATUS_UNKNOWN_TRANSACTION;
++					});
++				if (!AIBinder_associateClass(gk_binder, gk_class)) {
++					printf("failed to associate AIDL gatekeeper class\n");
++					AIBinder_decStrong(gk_binder);
++					return Free_Return(retval, weaver_key, &pwd);
++				}
++				void* gk_pwd_token = PersonalizedHashBinary(PERSONALIZATION_USER_GK_AUTH, (char*)&password_token[0], PASSWORD_TOKEN_SIZE);
++				if (!gk_pwd_token) {
++					printf("malloc error getting gatekeeper_key\n");
++					AIBinder_decStrong(gk_binder);
++					return Free_Return(retval, weaver_key, &pwd);
++				}
++				AParcel* in_parcel = nullptr;
++				AParcel* out_parcel = nullptr;
++				binder_status_t bs = AIBinder_prepareTransaction(gk_binder, &in_parcel);
++				if (bs == STATUS_OK) {
++					// IGatekeeper::verify(int uid, long challenge, byte[] handle, byte[] password)
++					bs = AParcel_writeInt32(in_parcel, fakeUid(user_id));
++					if (bs == STATUS_OK) bs = AParcel_writeInt64(in_parcel, 0);
++					if (bs == STATUS_OK) bs = AParcel_writeByteArray(in_parcel, reinterpret_cast<const int8_t*>(pwd.password_handle), pwd.handle_len);
++					if (bs == STATUS_OK) bs = AParcel_writeByteArray(in_parcel, reinterpret_cast<const int8_t*>(gk_pwd_token), SHA512_DIGEST_LENGTH);
++				}
++				free(gk_pwd_token);
++				if (bs == STATUS_OK) {
++					// Transaction order: deleteAllUsers(0), deleteUser(1), enroll(2), verify(3)
++					bs = AIBinder_transact(gk_binder, FIRST_CALL_TRANSACTION + 3, &in_parcel, &out_parcel, 0);
++				} else if (in_parcel != nullptr) {
++					AParcel_delete(in_parcel);
++				}
++				bool aidl_gk_ok = false;
++				if (bs == STATUS_OK && out_parcel != nullptr) {
++					int32_t exc = 0, resp_nonnull = 0, resp_size = 0;
++					int32_t status_code = -1, timeout_ms = 0;
++					int32_t hat_nonnull = 0, hat_size = 0;
++					bs = AParcel_readInt32(out_parcel, &exc);
++					if (bs == STATUS_OK && exc == 0) {
++						bs = AParcel_readInt32(out_parcel, &resp_nonnull);
++						if (bs == STATUS_OK && resp_nonnull != 0) {
++							int32_t resp_start = AParcel_getDataPosition(out_parcel);
++							bs = AParcel_readInt32(out_parcel, &resp_size);
++							if (bs == STATUS_OK) bs = AParcel_readInt32(out_parcel, &status_code);
++							if (bs == STATUS_OK) bs = AParcel_readInt32(out_parcel, &timeout_ms);
++							if (bs == STATUS_OK && status_code >= 0) {
++								bs = AParcel_readInt32(out_parcel, &hat_nonnull);
++								if (bs == STATUS_OK && hat_nonnull != 0) {
++									int32_t hat_start = AParcel_getDataPosition(out_parcel);
++									int64_t challenge = 0, uid64 = 0, auth_id = 0, ts_ms = 0;
++									int32_t auth_type = 0, ts_nonnull = 0, ts_size = 0;
++									std::vector<uint8_t> mac;
++									bs = AParcel_readInt32(out_parcel, &hat_size);
++									if (bs == STATUS_OK) bs = AParcel_readInt64(out_parcel, &challenge);
++									if (bs == STATUS_OK) bs = AParcel_readInt64(out_parcel, &uid64);
++									if (bs == STATUS_OK) bs = AParcel_readInt64(out_parcel, &auth_id);
++									if (bs == STATUS_OK) bs = AParcel_readInt32(out_parcel, &auth_type);
++									if (bs == STATUS_OK) bs = AParcel_readInt32(out_parcel, &ts_nonnull);
++									if (bs == STATUS_OK && ts_nonnull != 0) {
++										int32_t ts_start = AParcel_getDataPosition(out_parcel);
++										bs = AParcel_readInt32(out_parcel, &ts_size);
++										if (bs == STATUS_OK) bs = AParcel_readInt64(out_parcel, &ts_ms);
++										if (bs == STATUS_OK) AParcel_setDataPosition(out_parcel, ts_start + ts_size);
++									}
++									if (bs == STATUS_OK) {
++										bs = AParcel_readByteArray(out_parcel, &mac, [](void* data, int32_t len, int8_t** out_buf) -> bool {
++											if (len < 0) return false;
++											auto* vec = static_cast<std::vector<uint8_t>*>(data);
++											vec->resize(static_cast<size_t>(len));
++											*out_buf = reinterpret_cast<int8_t*>(vec->data());
++											return true;
++										});
++									}
++									AParcel_setDataPosition(out_parcel, hat_start + hat_size);
++									if (bs == STATUS_OK && !mac.empty()) {
++										HardwareAuthToken authToken;
++										authToken.challenge = challenge;
++										authToken.userId = uid64;
++										authToken.authenticatorId = auth_id;
++										authToken.authenticatorType = static_cast<HardwareAuthenticatorType>(auth_type);
++										authToken.timestamp.milliSeconds = ts_ms;
++										authToken.mac.assign(mac.begin(), mac.end());
++										AIBinder* authzAIBinder = AServiceManager_getService("android.security.authorization");
++										::ndk::SpAIBinder binder(authzAIBinder);
++										auto service = aidl::android::security::authorization::IKeystoreAuthorization::fromBinder(binder);
++										if (service != NULL) {
++											auto binder_result = service->addAuthToken(authToken);
++											aidl_gk_ok = binder_result.isOk();
++											if (!aidl_gk_ok) printf("AIDL gatekeeper addAuthToken failed\n");
++										} else {
++											printf("error: could not connect to keystore service\n");
++											ALOGE("error: could not connect to keystore service\n");
++										}
++									}
++								}
++							}
++							(void)resp_start;
++						}
++					}
++					AParcel_delete(out_parcel);
++				}
++				AIBinder_decStrong(gk_binder);
++				if (!aidl_gk_ok) {
++					printf("AIDL gatekeeper verification failed (status=%d)\n", static_cast<int>(bs));
++					return Free_Return(retval, weaver_key, &pwd);
++				}
+-			}
++			} else {
+ 			if (pwd.handle_len <= 0) {
+ 				printf("no password handle supplied\n");
+ 				return Free_Return(retval, weaver_key, &pwd);
+@@ -813,6 +930,7 @@
+ 				printf("gatekeeper verification failed\n");
+ 				return Free_Return(retval, weaver_key, &pwd);
+ 			}
++			}
+ 		}
+ 	}
+ 	// Now we will handle https://android.googlesource.com/platform/frameworks/base/+/android-8.0.0_r23/services/core/java/com/android/server/locksettings/SyntheticPasswordManager.java#816
