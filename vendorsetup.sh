@@ -29,12 +29,14 @@ fox_get_target_device() {
 
 if [ -z "$1" -a -z "$FOX_BUILD_DEVICE" ]; then
     fox_get_target_device
+    export FOX_DRASTIC_SIZE_REDUCTION=1
 fi
 
 if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
 
     # Ensure device selection is exported to the build environment
     export FOX_BUILD_DEVICE="$FDEVICE"
+    export FOX_REMOVE_BASH=1
 
     # Locale
     export TW_DEFAULT_LANGUAGE="en"
@@ -95,8 +97,8 @@ LXX521_NAVBAR_EOF
 
     # Tools
     export FOX_EXCLUDE_NANO_EDITOR=1
-    export FOX_ENABLE_APP_MANAGER=1
-    export FOX_ENABLE_APP_MANAGER=1
+    # export FOX_ENABLE_APP_MANAGER=1
+    # export FOX_ENABLE_APP_MANAGER=1
     export FOX_ALLOW_EARLY_SETTINGS_LOAD=1
     export FOX_AB_DEVICE=1
 
@@ -125,5 +127,6 @@ LXX521_NAVBAR_EOF
         export | grep "TW_" >> "$FOX_BUILD_LOG_FILE"
     fi
 
+    export FOX_DRASTIC_SIZE_REDUCTION=1
 fi
 #

@@ -238,3 +238,6 @@ TW_LXX521_TRUSTKERNEL := true
 # Reduce vendor_boot.img size (English only)
 TW_EXTRA_LANGUAGES :=
 TW_DEFAULT_LANGUAGE := en
+TW_INCLUDE_NTFS_3G :=
+TW_EXCLUDE_TZDATA := true
+TW_EXCLUDE_LPDUMP := true
