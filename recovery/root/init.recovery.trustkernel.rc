@@ -1,0 +1,149 @@
+# LAVA LXX521 / MT6878 TrustKernel bootstrap for OrangeFox (12.1 / 14.1).
+# Fixed paths: /persist, /protect_f, /dev/rpmb0 only, and explicit LD_LIBRARY_PATH.
+# Imported from init.recovery.project.rc.
+
+on init
+    mkdir /mnt/vendor 0755 system system
+    mkdir /persist 0770 system system
+    mkdir /protect_f 0770 system system
+    mkdir /protect_s 0770 system system
+    mkdir /mnt/twrp_t6 0770 system system
+    mkdir /mnt/twrp_t6/fs 0770 system system
+    mkdir /mnt/twrp_t6/app 0770 system system
+    mkdir /mnt/twrp_t6/log 0770 system system
+    # Hide stray device manifest fragment (android.hardware.health-service.example.xml)
+    # and install clean framework manifest before servicemanager/hwservicemanager start.
+    mkdir /system/etc/vintf 0755 root root
+    mkdir /system/etc/vintf/manifest 0755 root root
+    mount tmpfs tmpfs /system/etc/vintf/manifest mode=0755
+    copy /vintf/framework_manifest.xml /system/etc/vintf/manifest.xml
+    chmod 0644 /system/etc/vintf/manifest.xml
+
+service trustkernel_prepare /sbin/trustkernel.twrp.sh
+    class core
+    user root
+    group root
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+
+# Keep the TEE and HALs disabled until Wait_For_LXX521_TrustKernel() mounts
+# /vendor, /persist, and /protect_f and sets twrp.mount_to_decrypt=1.
+service teed /vendor/bin/teed \
+    --tzdev /dev/tkcore_admin \
+    --datapath /mnt/twrp_t6/fs \
+    --sptapath /mnt/twrp_t6/app \
+    --systapath /vendor/app/t6 \
+    --rpmbdev /dev/rpmb0 \
+    --prot /persist/t6 \
+    --prot /protect_f/tee \
+    --prebuilt /vendor/app/t6/data \
+    --logpath /mnt/twrp_t6/log/tkcore.log \
+    --proprefix vendor.trustkernel
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64
+    class core
+    user system
+    group system
+    capabilities SYS_RAWIO
+    disabled
+    seclabel u:r:recovery:s0
+
+service vendor.keymint-3-0-trustkernel /vendor/bin/hw/android.hardware.security.keymint@3.0-service.trustkernel
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64
+    class early_hal
+    user system
+    group system
+    disabled
+    seclabel u:r:recovery:s0
+
+service vendor.gatekeeper /vendor/bin/hw/android.hardware.gatekeeper-service.trustkernel
+    setenv LD_LIBRARY_PATH /vendor/lib64:/vendor/lib64/hw:/system/lib64
+    class hal
+    user system
+    group system
+    disabled
+    seclabel u:r:recovery:s0
+
+on property:twrp.mount_to_decrypt=1
+    setprop vendor.trustkernel.ready false
+    setprop vendor.trustkernel.prepare.result pending
+    wait /vendor/bin/teed 10
+    wait /dev/tkcore_admin 10
+    wait /dev/rpmb0 10
+    wait /dev/tkcore_client 10
+
+    # Bind-mount only recovery-compatible VINTF manifests.
+    # Do NOT bind-mount /system_root/system over /system (it shadows recovery binaries/libs).
+    # Preserve only the 4 TrustKernel HAL fragments (drop broken mapper.mediatek.xml).
+    copy /vendor/etc/vintf/manifest/android.hardware.gatekeeper-service.trustkernel.xml /tmp/android.hardware.gatekeeper-service.trustkernel.xml
+    copy /vendor/etc/vintf/manifest/android.hardware.security.keymint@3.0-service.trustkernel.xml /tmp/android.hardware.security.keymint@3.0-service.trustkernel.xml
+    copy /vendor/etc/vintf/manifest/android.hardware.security.secureclock-service.trustkernel.xml /tmp/android.hardware.security.secureclock-service.trustkernel.xml
+    copy /vendor/etc/vintf/manifest/android.hardware.security.sharedsecret-service.trustkernel.xml /tmp/android.hardware.security.sharedsecret-service.trustkernel.xml
+    mount tmpfs tmpfs /vendor/etc/vintf/manifest mode=0755
+    copy /tmp/android.hardware.gatekeeper-service.trustkernel.xml /vendor/etc/vintf/manifest/android.hardware.gatekeeper-service.trustkernel.xml
+    copy /tmp/android.hardware.security.keymint@3.0-service.trustkernel.xml /vendor/etc/vintf/manifest/android.hardware.security.keymint@3.0-service.trustkernel.xml
+    copy /tmp/android.hardware.security.secureclock-service.trustkernel.xml /vendor/etc/vintf/manifest/android.hardware.security.secureclock-service.trustkernel.xml
+    copy /tmp/android.hardware.security.sharedsecret-service.trustkernel.xml /vendor/etc/vintf/manifest/android.hardware.security.sharedsecret-service.trustkernel.xml
+    chmod 0644 /vendor/etc/vintf/manifest/android.hardware.gatekeeper-service.trustkernel.xml
+    chmod 0644 /vendor/etc/vintf/manifest/android.hardware.security.keymint@3.0-service.trustkernel.xml
+    chmod 0644 /vendor/etc/vintf/manifest/android.hardware.security.secureclock-service.trustkernel.xml
+    chmod 0644 /vendor/etc/vintf/manifest/android.hardware.security.sharedsecret-service.trustkernel.xml
+    mount none /vintf/vendor_manifest.xml /vendor/etc/vintf/manifest.xml bind
+
+    chown system system /dev/tkcore_admin
+    chmod 0600 /dev/tkcore_admin
+
+    chown root system /dev/tkcore_client
+    chmod 0660 /dev/tkcore_client
+
+    chown root system /dev/rpmb0
+    chmod 0660 /dev/rpmb0
+
+    start trustkernel_prepare
+
+on property:vendor.trustkernel.prepare.result=success
+    setprop vendor.trustkernel.fs.mode 3
+    setprop vendor.trustkernel.fs.state prepare
+
+on property:vendor.trustkernel.prepare.result=failure
+    setprop vendor.trustkernel.fs.state failed
+
+on property:vendor.trustkernel.fs.state=prepare
+    mkdir /mnt/twrp_t6/fs 0770 system system
+    mkdir /mnt/twrp_t6/app 0770 system system
+    mkdir /mnt/twrp_t6/log 0770 system system
+    chown system system /mnt/twrp_t6/fs
+    chown system system /mnt/twrp_t6/app
+    chown system system /mnt/twrp_t6/log
+    chmod 0770 /mnt/twrp_t6/fs
+    chmod 0770 /mnt/twrp_t6/app
+    chmod 0770 /mnt/twrp_t6/log
+    setprop vendor.trustkernel.fs.state ready
+
+on property:vendor.trustkernel.fs.state=ready
+    start teed
+
+on property:vendor.trustkernel.ready=true
+    start vendor.keymint-3-0-trustkernel
+    start vendor.gatekeeper
+    start keystore2
+
+service trustkernel_relabel /system/bin/chcon -R u:object_r:tkcore_protect_data_file:s0 /persist/t6 /protect_f/tee
+    user root
+    group root
+    disabled
+    oneshot
+    seclabel u:r:recovery:s0
+
+# Restore TrustKernel SELinux labels right after decryption and on shutdown/reboot.
+on property:twrp.user.0.decrypt=1
+    start trustkernel_relabel
+
+on property:twrp.user.10.decrypt=1
+    start trustkernel_relabel
+
+on property:sys.powerctl=*
+    exec_start trustkernel_relabel
+
+on shutdown
+    exec_start trustkernel_relabel
