@@ -234,3 +234,7 @@ TW_INCLUDE_FASTBOOTD := true
 TWRP_INCLUDE_LOGCAT := true
 TARGET_USES_LOGD := true
 TW_LXX521_TRUSTKERNEL := true
+
+# Reduce vendor_boot.img size (English only)
+TW_EXTRA_LANGUAGES :=
+TW_DEFAULT_LANGUAGE := en

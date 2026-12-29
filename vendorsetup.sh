@@ -100,6 +100,10 @@ LXX521_NAVBAR_EOF
     export FOX_ALLOW_EARLY_SETTINGS_LOAD=1
     export FOX_AB_DEVICE=1
 
+    # Reduce vendor_boot.img size
+    export FOX_DELETE_MAGISK_ADDON=1
+    export FOX_DELETE_AROMAFM=1
+
     # Obsolete variable
     # export OF_IGNORE_LOGICAL_MOUNT_ERRORS=1
 
